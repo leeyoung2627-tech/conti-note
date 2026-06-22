@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>콘티짭시다</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+
+    <aside id="sideToolbar">
+        <div id="sideToolbarTop">
+            <button id="addCutBtn" class="toolIconBtn" data-tooltip="컷"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/></svg></button>
+            <button id="addBubbleBtn" class="toolIconBtn" data-tooltip="말풍선"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H10l-4 4v-4H4z"/></svg></button>
+            <button id="addNarrationBtn" class="toolIconBtn" data-tooltip="나레이션"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="14" rx="1.5"/><line x1="7.5" y1="9.5" x2="16.5" y2="9.5"/><line x1="7.5" y1="13" x2="16.5" y2="13"/><line x1="7.5" y1="16.5" x2="13" y2="16.5"/></svg></button>
+            <button id="addMemoBtn" class="toolIconBtn" data-tooltip="메모"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h9l5 5v11H6z"/><path d="M15 4v5h5"/><line x1="9" y1="13" x2="16" y2="13"/><line x1="9" y1="16.5" x2="14" y2="16.5"/></svg></button>
+
+            <div class="sideToolbarDivider"></div>
+
+            <button id="snapToggleBtn" class="toolIconBtn active" data-tooltip="스냅"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="3" x2="12" y2="21" stroke-dasharray="3.5 3.5"/><line x1="3" y1="12" x2="21" y2="12" stroke-dasharray="3.5 3.5"/></svg></button>
+            <button id="characterPanelToggleBtn" class="toolIconBtn" data-tooltip="등장인물"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M14.8 14.2c2.4.4 4.2 2.1 4.2 4.8"/></svg></button>
+        </div>
+
+        <div id="sideToolbarBottom">
+            <button id="bringToFrontBtn" class="toolIconBtn" data-tooltip="맨 앞으로"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="11" height="11" rx="2"/><path d="M9 14.5V19a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 21 19v-9A1.5 1.5 0 0 0 19.5 8.5H15" fill="white"/></svg></button>
+            <button id="clearDrawingBtn" class="toolIconBtn" data-tooltip="그림만 지우기"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4l4 4-9.5 9.5H6L3 14z"/><path d="M9 19h12"/><line x1="9.5" y1="9.5" x2="14.5" y2="14.5"/></svg></button>
+            <button id="clearPageBtn" class="toolIconBtn danger" data-tooltip="전체 지우기"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/><line x1="9.5" y1="11" x2="9.5" y2="17"/><line x1="14.5" y1="11" x2="14.5" y2="17"/><path d="M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/></svg></button>
+            <button id="helpBtn" class="toolIconBtn round" data-tooltip="도움말">?</button>
+        </div>
+    </aside>
+
+    <div id="mainColumn">
+
+        <header id="topbar">
+            <div id="titleArea">
+                <input
+                    type="text"
+                    id="projectTitle"
+                    class="titleInput"
+                    placeholder="제목"
+                    value="제목"
+                >
+                <button id="projectMenuBtn" class="iconTextBtn" data-tooltip="최근 콘티">▾</button>
+                <div id="saveStatusWrap">
+                    <span id="saveStatusUnsaved" class="saveChip">미저장</span>
+                    <span id="saveStatusSaved" class="saveChip">저장됨</span>
+                </div>
+            </div>
+
+            <div id="topbarSpacer"></div>
+
+            <div class="segmentGroup" id="drawingToolGroup">
+                <button id="selectBtn" class="segmentBtn active" data-tooltip="선택"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M5 3l13.5 8.2-6.1 1.1 3.6 6.4-2.4 1.3-3.6-6.4-4 4.5z"/></svg></button>
+                <button id="penBtn" class="segmentBtn" data-tooltip="펜"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5a2.1 2.1 0 0 1 3 3L8 16l-4.5 1.5L5 13z"/><path d="M12 6l3 3"/></svg></button>
+                <button id="eraserBtn" class="segmentBtn" data-tooltip="지우개"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4l4 4-9.5 9.5H6L3 14z"/><path d="M9 19h12"/><line x1="9.5" y1="9.5" x2="14.5" y2="14.5"/></svg></button>
+            </div>
+
+            <div id="penSizePopover" class="sizePopover disabled">
+                <span class="sizePopoverLabel" id="penSizePopoverLabelText">펜 굵기</span>
+                <input type="range" id="penSize" min="1" max="30" value="5">
+                <span class="sizePopoverValue" id="penSizeValueLabel">5</span>
+            </div>
+
+            <div id="layerBtnWrap" class="layerBtnWrap">
+                <button id="layerToggleBtn" class="segmentBtn" data-tooltip="레이어">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                        <polygon points="12 2 22 8.5 12 15 2 8.5"/>
+                        <polyline points="2 15.5 12 22 22 15.5"/>
+                        <polyline points="2 12 12 18.5 22 12"/>
+                    </svg>
+                    레이어
+                </button>
+                <div id="layerPanel" class="layerPanel"></div>
+            </div>
+
+            <span class="topbarDivider"></span>
+
+            <div class="segmentGroup">
+                <button id="zoomFitBtn" class="segmentBtn active">축소맞춤</button>
+                <button id="zoomActualBtn" class="segmentBtn">실제크기</button>
+            </div>
+
+            <span class="topbarDivider"></span>
+
+            <button id="previewBtn" class="primaryBtn">미리보기</button>
+
+            <div class="saveBtnWrap" style="display:none">
+                <div id="saveMenu">
+                    <button id="saveCurrentProjectBtn">현재 프로젝트 저장</button>
+                    <button id="saveCurrentPngBtn">현재 페이지 PNG</button>
+                    <button id="saveAllZipBtn">전체 페이지 ZIP</button>
+                    <button id="saveProjectJsonBtn">프로젝트 파일</button>
+                    <div class="saveMenuDivider"></div>
+                    <button id="loadFileBtn">파일 불러오기</button>
+                </div>
+            </div>
+            <input type="file" id="loadFileInput" accept=".json" style="display:none">
+        </header>
+
+        <div id="layout">
+            <div id="pageCanvasViewport">
+                <div id="pageCanvas"></div>
+            </div>
+
+            <div id="sidePanel">
+                <div id="sidePanelHeader">
+                    <h3 id="cutTitle">컷 선택 없음</h3>
+                </div>
+
+                <label>대사</label>
+                <textarea id="dialogueInput"></textarea>
+                <label class="bubbleOverlapRow" id="bubbleOverlapRow" style="display:none">
+                    <input type="checkbox" id="bubbleOverlapToggle">
+                    <span>겹치기 (다른 말풍선과 겹쳤을 때 선 숨김)</span>
+                </label>
+
+                <label>나레이션</label>
+                <textarea id="narrationInput"></textarea>
+
+                <label>메모</label>
+                <textarea id="memoInput"></textarea>
+
+                <div id="cutSettingsPanel" class="collapsed">
+                    <button id="cutSettingsToggleBtn" type="button" aria-expanded="false">
+                        <span>전체 스타일 설정</span>
+                        <span class="cutSettingsArrow">▾</span>
+                    </button>
+
+                    <div id="cutSettingsBody">
+
+                        <label class="cutSettingRow">
+                            <span>전체 컷 굵기</span>
+                            <input type="number" id="cutStrokeWidthInput" min="1" max="40" value="6">
+                            <span class="unit">px</span>
+                        </label>
+
+                        <label class="cutSettingRow">
+                            <span>말풍선/나레이션 선</span>
+                            <input type="number" id="dialogueStrokeWidthInput" min="1" max="20" value="4">
+                            <span class="unit">px</span>
+                        </label>
+
+                        <div class="cutSettingRow">
+                            <span class="cutSettingTitleWithCheck">
+                                말풍선 글씨
+                                <label class="fontCheckbox">
+                                    <input type="checkbox" id="bubbleFontFamilyInput">
+                                    <span>명조</span>
+                                </label>
+                            </span>
+                            <input type="number" id="bubbleFontSizeInput" min="8" max="120" value="42">
+                            <span class="unit">px</span>
+                        </div>
+
+                        <div class="cutSettingRow">
+                            <span class="cutSettingTitleWithCheck">
+                                나레이션 글씨
+                                <label class="fontCheckbox">
+                                    <input type="checkbox" id="narrationFontFamilyInput" checked>
+                                    <span>명조</span>
+                                </label>
+                            </span>
+                            <input type="number" id="narrationFontSizeInput" min="8" max="120" value="42">
+                            <span class="unit">px</span>
+                        </div>
+
+                        <label class="cutSettingRow">
+                            <span>메모 글씨</span>
+                            <input type="number" id="memoFontSizeInput" min="8" max="120" value="44">
+                            <span class="unit">px</span>
+                        </label>
+
+                        <label class="cutSettingToggle">
+                            <span>컷 번호 표시</span>
+                            <input type="checkbox" id="showCutNumbersToggle">
+                        </label>
+                    </div>
+                </div>
+
+                <div id="characterPanel">
+                    <div id="characterPanelHeader">
+                        <h4 class="characterPanelTitle">등장인물</h4>
+                        <button id="closeCharacterPanelBtn" class="panelCloseBtn">✕</button>
+                    </div>
+                    <div id="characterList"></div>
+                    <div class="characterAddRow">
+                        <input type="text" id="characterNameInput" placeholder="인물명" maxlength="12">
+                        <input type="color" id="characterColorInput" value="#2c4ee0" title="인물 색상">
+                        <button id="characterAddBtn" title="인물 추가">+</button>
+                    </div>
+                    <p class="characterPanelHint">인물을 누르면 현재 페이지에 이름표가 추가돼요. 이름표는 드래그로 옮기고, 더블클릭하면 이름을 바꿀 수 있어요.</p>
+                </div>
+            </div>
+
+            <div id="pagePreviewPanel">
+                <div id="pageListHeader">
+                    <button id="addPageBtn" class="pageListActionBtn" data-tooltip="페이지 추가">+</button>
+                    <button id="duplicatePageBtn" class="pageListActionBtn" data-tooltip="페이지 복제">⧉</button>
+                    <button id="deletePageBtn" class="pageListActionBtn danger" data-tooltip="페이지 삭제">−</button>
+                </div>
+                <div id="pageList"></div>
+            </div>
+
+            <div id="memoDock">
+                <button id="memoTabBtn">메모</button>
+
+                <div id="memoPanel">
+                    <div id="memoPanelHeader">
+                        <span>메모장</span>
+                        <button id="closeMemoPanelBtn">✕</button>
+                    </div>
+
+                    <textarea
+                        id="memoPanelInput"
+                        placeholder="자유롭게 메모하세요."
+                    ></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="previewOverlay">
+    <div id="previewHeader">
+        <strong id="previewTitle">콘티 미리보기</strong>
+        <span id="previewStatus"></span>
+        <button id="closePreviewBtn">닫기</button>
+    </div>
+
+    <div id="previewBook"></div>
+</div>
+
+<div id="helpOverlay">
+    <div id="helpPanel">
+        <div id="helpHeader">
+            <strong>도움말</strong>
+            <button id="closeHelpBtn">닫기</button>
+        </div>
+
+        <div class="helpSection">
+            <h4>기본 조작</h4>
+            <p>빈 공간 클릭: 선택 해제</p>
+            <p>오른쪽 클릭: 컷/말풍선/나레이션/메모 메뉴</p>
+            <p>메모 더블클릭: 컷 안 메모 수정</p>
+        </div>
+
+        <div class="helpSection">
+            <h4>단축키</h4>
+            <p>V: 선택</p>
+            <p>P: 펜</p>
+            <p>E: 지우개</p>
+            <p>Delete: 선택 요소 삭제</p>
+            <p>Ctrl+C / Ctrl+V: 복사 / 붙여넣기</p>
+            <p>Ctrl+Z / Ctrl+Y: 실행 취소 / 다시 실행</p>
+            <p>Ctrl+S: 현재 프로젝트 저장</p>
+        </div>
+
+        <div class="helpSection">
+            <h4>작업 팁</h4>
+            <p>컷을 선택한 뒤 말풍선, 나레이션, 메모를 추가하세요.</p>
+            <p>전체 스타일 설정에서 컷 굵기, 글씨 크기를 조절할 수 있어요.</p>
+            <p>작업은 자동저장되지만, 창을 닫기 전에는 저장 버튼이나 Ctrl+S로 저장해두면 좋아요.</p>
+            <p>'축소맞춤' 버튼으로 전체 화면을 보거나, '실제크기' 버튼으로 100% 크기로 작업할 수 있어요.</p>
+        </div>
+
+    </div>
+</div>
+
+<div id="pageContextMenu">
+    <button id="contextAddCutBtn">컷 추가</button>
+    <button id="contextDuplicatePageBtn">페이지 복제</button>
+    <button id="contextAddPageAfterBtn">다음 페이지 추가</button>
+    <button id="contextDeletePageBtn">페이지 삭제</button>
+</div>
+
+<div id="cutContextMenu">
+    <button id="contextBringToFrontBtn">맨 앞으로 보내기</button>
+    <div class="contextMenuSeparator"></div>
+    <button id="contextAddBubbleBtn">말풍선 추가</button>
+    <button id="contextAddNarrationBtn">나레이션 추가</button>
+    <button id="contextAddMemoBtn">메모 추가</button>
+    <div class="contextMenuSeparator"></div>
+    <button id="contextToggleOpenCutBtn">오픈컷 전환</button>
+</div>
+
+<div id="projectMenu">
+    <div class="projectMenuTitle">최근 콘티</div>
+    <div id="recentProjectsList"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>

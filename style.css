@@ -1,0 +1,1217 @@
+:root {
+    --bg-canvas-area: #e3e9f6;
+    --bg-app: #eef2fa;
+    --bg-surface: #ffffff;
+    --bg-surface-soft: #f3f5fb;
+    --accent: #2c4ee0;
+    --accent-soft: #e8edfb;
+    --accent-pressed: #2440c0;
+    --ink: #1a2138;
+    --body: #4a5170;
+    --mute: #8a93ab;
+    --hairline: #e2e8f5;
+    --hairline-strong: #d8deef;
+    --danger: #c14545;
+    --danger-soft: #fbe9e9;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg-app);
+    color: var(--body);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+/* =========================
+   아이콘 (인라인 SVG, currentColor로 버튼 상태에 따라 색이 자동 적용됨)
+========================= */
+.toolIconBtn svg, .segmentBtn svg {
+    display: block;
+    flex-shrink: 0;
+}
+
+/* =========================
+   전체 레이아웃
+========================= */
+
+#app {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+}
+
+#sideToolbar {
+    width: 84px;
+    flex-shrink: 0;
+    background: var(--bg-surface);
+    border-right: 1px solid var(--hairline);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 0;
+    gap: 10px;
+}
+
+#sideToolbarTop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+#sideToolbarBottom {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.sideToolbarDivider {
+    width: 28px;
+    height: 1px;
+    background: var(--hairline);
+    margin: 4px 0;
+}
+
+.toolIconBtn {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    border: none;
+    background: transparent;
+    color: var(--mute);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.toolIconBtn:hover { background: var(--bg-surface-soft); color: var(--body); }
+.toolIconBtn.active { background: var(--accent-soft); color: var(--accent); }
+.toolIconBtn.danger { color: var(--danger); }
+.toolIconBtn.danger:hover { background: var(--danger-soft); }
+.toolIconBtn.round {
+    border-radius: 50%;
+    border: 1.5px solid var(--hairline-strong);
+    font-weight: 700;
+    font-size: 20px;
+}
+.toolIconBtn.round:hover { border-color: var(--accent); color: var(--accent); }
+
+/* 툴팁: data-tooltip 속성을 가진 요소에 호버하면 말풍선처럼 표시 */
+[data-tooltip] { position: relative; }
+[data-tooltip]::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: calc(100% + 10px);
+    top: 50%;
+    transform: translateY(-50%) scale(0.92);
+    background: var(--ink);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    padding: 5px 9px;
+    border-radius: 7px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s ease, transform 0.12s ease;
+    z-index: 5000;
+}
+[data-tooltip]:hover::after,
+[data-tooltip]:focus-visible::after {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+}
+/* 상단바 안의 버튼은 아래쪽으로 툴팁이 뜨도록 */
+#topbar [data-tooltip]::after {
+    left: 50%;
+    top: calc(100% + 8px);
+    transform: translateX(-50%) scale(0.92);
+}
+#topbar [data-tooltip]:hover::after,
+#topbar [data-tooltip]:focus-visible::after {
+    transform: translateX(-50%) scale(1);
+}
+
+#mainColumn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+/* =========================
+   상단바
+========================= */
+
+#topbar {
+    height: 52px;
+    flex-shrink: 0;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--hairline);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 10px;
+}
+
+#titleArea {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.titleInput {
+    width: auto;
+    min-width: 90px;
+    max-width: 280px;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 700;
+    outline: none;
+    padding: 6px 4px;
+    border-radius: 6px;
+}
+.titleInput:focus { background: var(--bg-surface-soft); }
+
+.iconTextBtn {
+    border: none;
+    background: transparent;
+    color: var(--mute);
+    font-size: 12px;
+    padding: 6px 8px;
+    border-radius: 7px;
+}
+.iconTextBtn:hover { background: var(--bg-surface-soft); color: var(--body); }
+
+#saveStatusWrap {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    border-radius: 7px;
+    overflow: hidden;
+    border: 1.5px solid var(--hairline-strong);
+    flex-shrink: 0;
+}
+
+.saveChip {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    line-height: 1.5;
+    color: var(--mute);
+    background: transparent;
+    transition: background 0.15s, color 0.15s;
+    user-select: none;
+    white-space: nowrap;
+}
+
+/* 미저장 칩 - 비활성 상태 */
+#saveStatusUnsaved { border-right: 1.5px solid var(--hairline-strong); }
+
+/* 저장됨 칩 - 비활성 상태 */
+#saveStatusSaved {}
+
+/* 미저장 활성 (작업 중) */
+#saveStatusWrap.dirty #saveStatusUnsaved {
+    background: #e8720c;
+    color: #fff;
+}
+
+/* 저장됨 활성 (Ctrl+S 직후) */
+#saveStatusWrap.saved #saveStatusSaved {
+    background: var(--accent);
+    color: #fff;
+}
+
+#topbarSpacer { flex: 1; }
+
+.segmentGroup {
+    display: flex;
+    gap: 2px;
+    background: var(--bg-surface-soft);
+    border-radius: 9px;
+    padding: 3px;
+    flex-shrink: 0;
+}
+
+.segmentBtn {
+    border: none;
+    background: transparent;
+    color: var(--body);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+.segmentBtn:hover { color: var(--ink); }
+.segmentBtn.active {
+    background: var(--bg-surface);
+    color: var(--accent);
+    box-shadow: 0 1px 2px rgba(26, 33, 56, 0.08);
+}
+#drawingToolGroup .segmentBtn { width: 44px; height: 44px; padding: 0; }
+
+.topbarDivider {
+    width: 1px;
+    height: 22px;
+    background: var(--hairline);
+    flex-shrink: 0;
+}
+
+.primaryBtn {
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 16px;
+    border-radius: 9px;
+    flex-shrink: 0;
+}
+.primaryBtn:hover { background: var(--accent-pressed); }
+.primaryBtn:active { transform: translateY(1px); }
+
+.saveBtnWrap { position: relative; flex-shrink: 0; }
+
+/* 펜/지우개 굵기 컨트롤: 항상 같은 자리에 고정 표시. 선택 모드일 때는
+   비활성화(흐리게)되어 자리는 유지하되 조작은 막는다 - 도구를 바꿀 때마다
+   레이아웃이 들썩이지 않도록 하기 위함. */
+.sizePopover {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-surface-soft);
+    border-radius: 9px;
+    padding: 6px 12px;
+    flex-shrink: 0;
+    transition: opacity 0.15s ease;
+}
+.sizePopover.disabled {
+    opacity: 0.4;
+    pointer-events: none;
+}
+.sizePopoverLabel {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--mute);
+    white-space: nowrap;
+}
+.sizePopoverValue {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    min-width: 18px;
+    text-align: center;
+}
+#penSize {
+    width: 90px;
+    accent-color: var(--accent);
+}
+
+/* =========================
+   캔버스 영역
+========================= */
+
+#layout {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    padding: 14px;
+    min-height: 0;
+    overflow: hidden;
+}
+
+#pageCanvasViewport {
+    width: 980px;
+    max-width: 980px;
+    flex-shrink: 1;
+    height: 100%;
+    overflow: auto;
+    background: var(--bg-canvas-area);
+    border-radius: 10px;
+    border: 1px solid var(--hairline);
+    position: relative;
+    box-sizing: border-box;
+}
+
+#pageCanvas {
+    width: 960px;
+    height: 12000px;
+    background: white;
+    border: 1px solid var(--ink);
+    border-radius: 3px;
+    position: relative;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    transform-origin: top left;
+    transition: transform 0.12s ease;
+    will-change: transform;
+}
+
+/* 그림을 그리는 동안에는 transform transition이 불필요한 합성 비용을 만들 수
+   있어 잠시 꺼둔다 (줌 배율 전환 애니메이션은 select 모드에서만 의미가 있음). */
+#pageCanvas.drawingActive {
+    transition: none;
+}
+
+#pageGuide {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+}
+
+#sidePanel {
+    width: 280px;
+    flex-shrink: 0;
+    background: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    padding: 16px;
+    overflow-y: auto;
+    min-height: 0;
+}
+
+#sidePanel label {
+    display: block;
+    margin-top: 12px;
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--mute);
+}
+
+textarea {
+    width: 100%;
+    height: 90px;
+    box-sizing: border-box;
+    margin-top: 6px;
+    resize: vertical;
+    border: 1px solid var(--hairline);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-family: inherit;
+    color: var(--ink);
+}
+textarea:focus { outline: none; border-color: var(--accent); }
+
+#sidePanelHeader { margin-bottom: 4px; }
+#sidePanelHeader h3 { margin: 0; font-size: 16px; color: var(--ink); }
+
+#cutSettingsPanel {
+    margin-top: 18px;
+    padding: 8px;
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    background: var(--bg-surface-soft);
+}
+
+#cutSettingsToggleBtn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--body);
+    border-radius: 8px;
+}
+#cutSettingsToggleBtn:hover { background: var(--bg-surface); }
+
+.cutSettingsArrow { font-size: 12px; transition: transform 0.16s ease; color: var(--mute); }
+#cutSettingsPanel:not(.collapsed) .cutSettingsArrow { transform: rotate(180deg); }
+
+#cutSettingsBody { padding: 4px 4px 6px; }
+#cutSettingsPanel.collapsed #cutSettingsBody { display: none; }
+
+.cutSettingRow {
+    display: grid;
+    grid-template-columns: 1fr 64px 20px;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px !important;
+    font-size: 12px;
+    color: var(--body);
+}
+.cutSettingRow > input[type="number"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 5px 7px;
+    border: 1px solid var(--hairline);
+    border-radius: 7px;
+    font: inherit;
+    text-align: right;
+}
+.cutSettingTitleWithCheck {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+}
+.fontCheckbox {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 4px;
+    margin: 0 !important;
+    padding: 3px 7px;
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    background: white;
+    color: var(--body);
+    font-size: 11px;
+    font-weight: 700;
+}
+.fontCheckbox input { width: 12px; height: 12px; margin: 0; accent-color: var(--accent); }
+.cutSettingRow .unit { color: var(--mute); font-size: 11px; }
+.cutSettingToggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px !important;
+    font-size: 12px;
+    color: var(--body);
+}
+.cutSettingToggle input { width: 16px; height: 16px; accent-color: var(--accent); }
+
+/* =========================
+   등장인물 패널
+========================= */
+
+#characterPanel {
+    margin-top: 18px;
+    padding: 12px;
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    background: var(--bg-surface-soft);
+    display: none;
+}
+#characterPanel.visible { display: block; }
+
+#characterPanelHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+.characterPanelTitle { margin: 0; font-size: 13px; color: var(--ink); }
+.panelCloseBtn {
+    width: 22px; height: 22px;
+    border: none; background: transparent;
+    color: var(--mute);
+    border-radius: 6px;
+    font-size: 12px;
+}
+.panelCloseBtn:hover { background: var(--bg-surface); color: var(--ink); }
+
+#characterList { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+
+.characterRow {
+    display: grid;
+    grid-template-columns: 14px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border: 1px solid var(--hairline);
+    border-radius: 8px;
+    background: var(--bg-surface);
+    cursor: pointer;
+}
+.characterRow:hover { border-color: var(--accent); }
+.characterDot { width: 12px; height: 12px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.15); }
+.characterRowName {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+}
+.characterRowDelete {
+    width: 20px; height: 20px;
+    padding: 0;
+    border-radius: 6px;
+    font-size: 11px;
+    color: var(--danger);
+    background: transparent;
+    border: none;
+}
+.characterRowDelete:hover { background: var(--danger-soft); }
+
+.characterAddRow {
+    display: grid;
+    grid-template-columns: 1fr 32px 28px;
+    gap: 6px;
+}
+.characterAddRow input[type="text"] {
+    min-width: 0;
+    padding: 7px 8px;
+    border: 1px solid var(--hairline);
+    border-radius: 7px;
+    font: inherit;
+}
+.characterAddRow input[type="color"] {
+    width: 32px; height: 30px;
+    padding: 2px;
+    border: 1px solid var(--hairline);
+    border-radius: 7px;
+}
+.characterAddRow button {
+    border: none;
+    background: var(--accent);
+    color: white;
+    border-radius: 7px;
+    font-size: 14px;
+}
+.characterAddRow button:hover { background: var(--accent-pressed); }
+
+.characterPanelHint { margin: 8px 0 0; font-size: 10.5px; line-height: 1.5; color: var(--mute); }
+.characterPanelEmpty { padding: 8px; font-size: 11px; color: var(--mute); }
+
+/* =========================
+   캔버스 위 인물 이름표
+========================= */
+
+.characterTag {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    padding: 5px 10px 5px 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(0,0,0,0.12);
+    border-left: 5px solid var(--tag-color, #2c4ee0);
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 2px 8px rgba(26, 33, 56, 0.13);
+    cursor: move;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    white-space: nowrap;
+    z-index: 500;
+}
+.characterTag .characterTagLabel { font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1; }
+.characterTag.selected { outline: 2px solid var(--accent); outline-offset: 2px; }
+.characterTag .characterTagDelete {
+    position: absolute;
+    top: -9px; right: -9px;
+    width: 18px; height: 18px;
+    border-radius: 999px;
+    border: 2px solid #fff;
+    background: var(--danger);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+}
+.characterTag.selected .characterTagDelete { display: flex; }
+
+.characterTagNameEditor {
+    position: absolute;
+    z-index: 1000;
+    box-sizing: border-box;
+    padding: 5px 8px;
+    border: 2px solid var(--accent);
+    border-radius: 999px;
+    background: #ffffff;
+    color: #111;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1;
+    outline: none;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+}
+
+#drawingCanvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 960px;
+    height: 12000px;
+    z-index: 1;
+    pointer-events: none;
+    touch-action: none;
+    will-change: transform;
+}
+
+.polygonCut {
+    pointer-events: none;
+    touch-action: none;
+}
+.polygonCut polygon,
+.polygonCut circle,
+.polygonCut ellipse,
+.polygonCut text,
+.polygonCut rect {
+    pointer-events: all;
+    touch-action: none;
+}
+#pageCanvas.drawingActive .polygonCut polygon,
+#pageCanvas.drawingActive .polygonCut circle,
+#pageCanvas.drawingActive .polygonCut ellipse,
+#pageCanvas.drawingActive .polygonCut text,
+#pageCanvas.drawingActive .polygonCut rect,
+#pageCanvas.drawingActive #contentGroup ellipse,
+#pageCanvas.drawingActive #contentGroup rect,
+#pageCanvas.drawingActive #contentGroup text,
+#pageCanvas.drawingActive .characterTag {
+    pointer-events: none !important;
+}
+
+.inlineTextEditor {
+    position: absolute;
+    z-index: 1000;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 6px 8px;
+    border: 2px solid var(--accent);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.96);
+    color: #111;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.35;
+    resize: none;
+    outline: none;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+    touch-action: manipulation;
+}
+.inlineTextEditor-bubble,
+.inlineTextEditor-narration { text-align: center; }
+.inlineTextEditor-memo { color: var(--accent); font-weight: 600; }
+
+#eraserCursor {
+    position: fixed;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    display: none;
+}
+
+/* =========================
+   콘티 미리보기 (페이지 틈 없이 연속)
+========================= */
+
+#previewOverlay {
+    position: fixed;
+    inset: 0;
+    background: #14182a;
+    z-index: 10000;
+    display: none;
+    overflow: auto;
+}
+
+#previewHeader {
+    position: sticky;
+    top: 0;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--hairline);
+    padding: 12px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    z-index: 2;
+}
+#previewStatus { flex: 1; color: var(--mute); font-size: 13px; font-weight: 600; }
+
+#previewBook {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.previewPage {
+    width: min(640px, 92vw);
+    background: white;
+    position: relative;
+    display: block;
+    line-height: 0;
+}
+.previewPage img { display: block; width: 100%; height: auto; }
+
+.previewPageLabel {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: rgba(44, 78, 224, 0.92);
+    color: #fff;
+    font-size: 12px;
+    line-height: 1.6;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    z-index: 1;
+}
+
+/* =========================
+   도움말
+========================= */
+
+#helpOverlay {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(20, 24, 42, 0.32);
+    z-index: 30000;
+    padding: 24px;
+    box-sizing: border-box;
+}
+#helpPanel {
+    width: min(420px, 100%);
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+    background: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    border-radius: 14px;
+    box-shadow: 0 18px 48px rgba(26, 33, 56, 0.2);
+}
+#helpHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--hairline);
+}
+#helpHeader strong { font-size: 17px; color: var(--ink); }
+#helpHeader button {
+    padding: 6px 10px;
+    font-size: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--hairline);
+    background: var(--bg-surface);
+    color: var(--body);
+}
+.helpSection { padding: 12px 16px 4px; }
+.helpSection:last-child { padding-bottom: 16px; }
+.helpSection h4 { margin: 0 0 8px; font-size: 13px; color: var(--ink); }
+.helpSection p { margin: 5px 0; color: var(--body); font-size: 13px; line-height: 1.5; }
+
+/* =========================
+   페이지 목록
+========================= */
+
+#pagePreviewPanel {
+    width: 200px;
+    flex-shrink: 0;
+    background: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    padding: 10px;
+    overflow-y: auto;
+    min-height: 0;
+}
+
+#pageListHeader {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--hairline);
+}
+.pageListActionBtn {
+    width: 28px; height: 28px;
+    border: 1px solid var(--hairline);
+    border-radius: 8px;
+    background: var(--bg-surface);
+    color: var(--body);
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.pageListActionBtn:hover { border-color: var(--accent); color: var(--accent); }
+.pageListActionBtn.danger:hover { border-color: var(--danger); color: var(--danger); background: var(--danger-soft); }
+
+#pageList { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.pageThumb {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    background: var(--bg-surface);
+    color: var(--body);
+    font-size: 12px;
+    font-weight: 700;
+}
+.pageThumb:hover { border-color: var(--accent); color: var(--accent); }
+.pageThumb.active { border-color: var(--accent); background: var(--accent); color: #fff; }
+.pageThumb.dragging { opacity: 0.4; }
+.pageThumb.dragOver { outline: 2px solid #d8851f; outline-offset: 2px; }
+
+/* =========================
+   메모 패널
+========================= */
+
+#memoTabBtn {
+    position: absolute;
+    left: 0; top: 0;
+    width: 48px; height: 34px;
+    padding: 0;
+    border: 1px solid var(--hairline);
+    background: var(--bg-surface);
+    color: var(--body);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 34px;
+    text-align: center;
+    border-radius: 0 10px 10px 0;
+    box-shadow: 2px 3px 10px rgba(26, 33, 56, 0.08);
+    white-space: nowrap;
+    transition: opacity 0.2s ease;
+    z-index: 10;
+}
+#memoTabBtn:hover { border-color: var(--accent); color: var(--accent); }
+#memoDock.open #memoTabBtn { opacity: 0; pointer-events: none; }
+
+#memoDock {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    height: 100%;
+    align-self: start;
+    flex-shrink: 0;
+    margin-left: -14px;
+}
+#memoPanel {
+    width: 0; height: 100%;
+    overflow: hidden;
+    background: var(--bg-surface);
+    border: 0;
+    border-radius: 10px;
+    transition: width 0.25s ease, border 0.25s ease;
+    display: flex;
+    flex-direction: column;
+}
+#memoDock.open #memoPanel {
+    width: 360px;
+    border: 1px solid var(--hairline);
+}
+#memoPanelHeader {
+    height: 44px;
+    min-width: 360px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--hairline);
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--ink);
+    box-sizing: border-box;
+}
+#memoPanelHeader button {
+    border: none; background: transparent;
+    color: var(--mute); font-size: 13px;
+}
+#memoPanelInput {
+    flex: 1;
+    min-width: 360px;
+    border: none;
+    resize: none;
+    padding: 18px;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--ink);
+    outline: none;
+    box-sizing: border-box;
+}
+
+/* =========================
+   메뉴 (저장, 페이지 우클릭, 컷 우클릭, 최근 프로젝트)
+========================= */
+
+#saveMenu, #pageContextMenu, #cutContextMenu, #projectMenu {
+    position: fixed;
+    display: none;
+    background: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    box-shadow: 0 10px 28px rgba(26, 33, 56, 0.16);
+    z-index: 20000;
+    padding: 6px;
+}
+.saveBtnWrap #saveMenu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+}
+#saveMenu button, #pageContextMenu button, #cutContextMenu button {
+    display: block;
+    width: 170px;
+    padding: 8px 10px;
+    border: none;
+    background: transparent;
+    text-align: left;
+    font-size: 13px;
+    color: var(--body);
+    border-radius: 7px;
+}
+#saveMenu button:hover, #pageContextMenu button:hover, #cutContextMenu button:hover { background: var(--bg-surface-soft); color: var(--ink); }
+.saveMenuDivider { height: 1px; background: var(--hairline); margin: 4px 6px; }
+.contextMenuSeparator { height: 1px; margin: 4px 6px; background: var(--hairline); }
+#cutContextMenu button:disabled { color: var(--mute); cursor: default; }
+#cutContextMenu button:disabled:hover { background: transparent; }
+
+#projectMenu { min-width: 230px; }
+.projectMenuTitle { font-weight: 700; font-size: 12px; color: var(--ink); padding: 8px 10px; border-bottom: 1px solid var(--hairline); }
+.recentProjectItem {
+    display: block; width: 100%;
+    padding: 8px 10px;
+    border: none; background: transparent;
+    text-align: left; cursor: pointer;
+    font-size: 12px; color: var(--body);
+    border-radius: 7px;
+}
+.recentProjectItem:hover { background: var(--bg-surface-soft); }
+.recentProjectRow { display: flex; align-items: stretch; width: 100%; }
+.recentProjectOpenBtn { flex: 1; }
+.recentProjectDeleteBtn {
+    flex: 0 0 auto; margin: 3px; padding: 4px 8px;
+    border: 1px solid var(--hairline); background: var(--bg-surface);
+    color: var(--danger); font-size: 11px; border-radius: 6px;
+}
+.recentProjectDeleteBtn:hover { background: var(--danger-soft); }
+.recentProjectEmpty { padding: 10px; color: var(--mute); font-size: 12px; }
+
+/* =========================
+   반응형
+========================= */
+
+@media (max-width: 1180px) {
+    #layout {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 10px;
+    }
+    #pageCanvasViewport { width: 100%; max-width: 100%; height: 60vh; }
+    #sidePanel { width: 320px; }
+    #pagePreviewPanel { width: 100%; order: 10; max-height: 160px; }
+    #memoDock { width: 100%; order: 11; height: auto; min-height: 42px; margin-left: 0; }
+    #memoDock.open #memoPanel { width: min(360px, calc(100vw - 24px)); height: 320px; }
+    #memoPanelHeader, #memoPanelInput { min-width: 0; }
+}
+
+@media (max-width: 900px) {
+    #app { flex-direction: column; height: auto; min-height: 100vh; overflow: visible; }
+    #sideToolbar {
+        width: 100%;
+        flex-direction: row;
+        padding: 8px 12px;
+        border-right: none;
+        border-bottom: 1px solid var(--hairline);
+    }
+    #sideToolbarTop, #sideToolbarBottom { flex-direction: row; }
+    #sideToolbarBottom { margin-top: 0; margin-left: auto; }
+    .sideToolbarDivider { width: 1px; height: 28px; margin: 0 4px; }
+    #layout { flex-direction: column; }
+    #pageCanvasViewport { max-width: 100%; height: 70vh; }
+    #sidePanel { width: 100%; }
+}
+
+/* ===== 레이어 시스템 ===== */
+
+.drawingLayerCanvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+}
+
+.layerBtnWrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+#layerToggleBtn {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    padding: 4px 10px;
+    white-space: nowrap;
+}
+
+.layerPanel {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    width: 280px;
+    background: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.13);
+    z-index: 200;
+    padding: 8px;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.layerPanel.open {
+    display: flex;
+}
+
+.layerAddBtn {
+    width: 100%;
+    padding: 6px 0;
+    border: 1.5px dashed var(--hairline);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--accent);
+    font-size: 12px;
+    cursor: pointer;
+    margin-bottom: 4px;
+    transition: background 0.15s;
+}
+.layerAddBtn:hover { background: var(--accent-soft); }
+
+.layerRow {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 6px;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: background 0.12s;
+    background: var(--bg-surface-soft);
+}
+.layerRow:hover { background: var(--accent-soft); }
+.layerRow.active {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.layerEyeBtn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 2px;
+    color: var(--ink);
+    opacity: 0.8;
+    flex-shrink: 0;
+    display: flex; align-items: center;
+}
+.layerEyeBtn.hidden { opacity: 0.3; }
+
+.layerName {
+    flex: 1;
+    font-size: 12px;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+}
+
+.layerOpacityWrap {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+}
+
+.layerOpacitySlider {
+    width: 60px;
+    height: 3px;
+    cursor: pointer;
+    accent-color: var(--accent);
+}
+
+.layerOpacityVal {
+    font-size: 10px;
+    color: var(--mute);
+    width: 30px;
+    text-align: right;
+    flex-shrink: 0;
+}
+
+.layerMoveBtn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 11px;
+    color: var(--mute);
+    padding: 1px 3px;
+    border-radius: 3px;
+    line-height: 1;
+    flex-shrink: 0;
+}
+.layerMoveBtn:hover { background: var(--accent-soft); color: var(--ink); }
+.layerMoveBtn:disabled { opacity: 0.25; cursor: default; }
+
+.layerDelBtn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 11px;
+    color: var(--danger, #c0392b);
+    padding: 1px 4px;
+    border-radius: 3px;
+    flex-shrink: 0;
+}
+.layerDelBtn:hover { background: #ffeaea; }
+
+/* 그림만 지우기 버튼 - 지우개 아이콘 재사용, 색상 구분 */
+#clearDrawingBtn {
+    color: var(--accent);
+}
+
+/* ===== 말풍선 겹치기 옵션 ===== */
+.bubbleOverlapRow {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: var(--body);
+    padding: 4px 0 2px 0;
+    cursor: pointer;
+}
+.bubbleOverlapRow input[type="checkbox"] {
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+
