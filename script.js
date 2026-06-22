@@ -2717,6 +2717,16 @@ function createLayerCanvas() {
     return c;
 }
 
+function createDrawingCtx(canvas) {
+    // desynchronized: GPU 합성과 분리 → 메인 스레드 대기 없이 렌더링 (펜 렉 감소 핵심)
+    // willReadFrequently: false → 드로잉 전용, toDataURL 최적화 불필요
+    const ctx = canvas.getContext("2d", { desynchronized: true, willReadFrequently: false });
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.imageSmoothingEnabled = false; // 드로잉에 불필요한 안티앨리어싱 비활성화
+    return ctx;
+}
+
 function setupDrawingCanvas() {
     // 기존 레이어 캔버스 제거
     document.querySelectorAll(".drawingLayerCanvas").forEach(c => c.remove());
@@ -2737,9 +2747,7 @@ function setupDrawingCanvas() {
         c.style.display = (def.visible === false) ? "none" : "block";
         canvas.appendChild(c);
 
-        const ctx = c.getContext("2d");
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
+        const ctx = createDrawingCtx(c);
 
         const layer = {
             id: def.id || `layer_${nextDrawingLayerId++}`,
@@ -3184,7 +3192,7 @@ function startDrawing(e) {
     const activeCtx = getActiveDrawingCtx();
     if (!activeCanvas || !activeCtx) return;
 
-    saveDrawingHistory();
+    // saveDrawingHistory는 stroke 끝(stopDrawing)에서 호출 — 시작 시 toDataURL 제거
     isDrawing = true;
 
     if (activeCanvas.setPointerCapture) {
@@ -3207,64 +3215,121 @@ function startDrawing(e) {
     setDrawingCompositeForMode();
 }
 
+let drawRafId = null;
+let pendingPoints = []; // RAF 대기 중인 포인트 큐
+
 function draw(e) {
     if (!isDrawing) return;
 
     const activeCanvas = getActiveDrawingCanvas();
-    const activeCtx = getActiveDrawingCtx();
-    if (!activeCanvas || !activeCtx) return;
+    if (!activeCanvas) return;
 
     const rect = cachedDrawingRect || activeCanvas.getBoundingClientRect();
     const scaleX = activeCanvas.width / rect.width;
     const scaleY = activeCanvas.height / rect.height;
 
-    setDrawingCompositeForMode();
-    const width = currentDrawingWidth();
-
+    // coalesced events를 즉시 큐에 쌓음 (RAF 안에선 이미 소멸)
     const events = (typeof e.getCoalescedEvents === "function" && e.getCoalescedEvents().length)
         ? e.getCoalescedEvents()
         : [e];
 
-    events.forEach(pointerEvent => {
-        const x = (pointerEvent.clientX - rect.left) * scaleX;
-        const y = (pointerEvent.clientY - rect.top) * scaleY;
-
-        const newPoint = { x, y };
-        strokePoints.push(newPoint);
-
-        if (strokePoints.length < 3) {
-            const prev = strokePoints[strokePoints.length - 2];
-            strokeSegment(prev, newPoint, width);
-        } else {
-            const p0 = strokePoints[strokePoints.length - 3];
-            const p1 = strokePoints[strokePoints.length - 2];
-            const p2 = strokePoints[strokePoints.length - 1];
-
-            const midA = { x: (p0.x + p1.x) / 2, y: (p0.y + p1.y) / 2 };
-            const midB = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
-
-            const ctrlX = midA.x + (p1.x - midA.x) * STROKE_SMOOTHING;
-            const ctrlY = midA.y + (p1.y - midA.y) * STROKE_SMOOTHING;
-
-            activeCtx.lineWidth = width;
-            activeCtx.beginPath();
-            activeCtx.moveTo(midA.x, midA.y);
-            activeCtx.quadraticCurveTo(ctrlX, ctrlY, midB.x, midB.y);
-            activeCtx.stroke();
-        }
-
-        lastX = x;
-        lastY = y;
+    events.forEach(pe => {
+        pendingPoints.push({
+            x: (pe.clientX - rect.left) * scaleX,
+            y: (pe.clientY - rect.top) * scaleY
+        });
     });
 
-    if (strokePoints.length > 4) {
-        strokePoints = strokePoints.slice(-4);
-    }
+    // 이미 RAF 예약됐으면 큐에만 쌓고 종료 — 다음 프레임에 한꺼번에 처리
+    if (drawRafId) return;
+
+    drawRafId = requestAnimationFrame(() => {
+        drawRafId = null;
+        if (!isDrawing || pendingPoints.length === 0) {
+            pendingPoints = [];
+            return;
+        }
+
+        const activeCtx = getActiveDrawingCtx();
+        if (!activeCtx) { pendingPoints = []; return; }
+
+        setDrawingCompositeForMode();
+        const width = currentDrawingWidth();
+        activeCtx.lineWidth = width;
+
+        pendingPoints.forEach(pt => {
+            const newPoint = pt;
+            strokePoints.push(newPoint);
+
+            if (strokePoints.length < 3) {
+                const prev = strokePoints[strokePoints.length - 2];
+                if (prev) strokeSegment(prev, newPoint, width);
+            } else {
+                const p0 = strokePoints[strokePoints.length - 3];
+                const p1 = strokePoints[strokePoints.length - 2];
+                const p2 = strokePoints[strokePoints.length - 1];
+
+                const midA = { x: (p0.x + p1.x) / 2, y: (p0.y + p1.y) / 2 };
+                const midB = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+
+                const ctrlX = midA.x + (p1.x - midA.x) * STROKE_SMOOTHING;
+                const ctrlY = midA.y + (p1.y - midA.y) * STROKE_SMOOTHING;
+
+                activeCtx.beginPath();
+                activeCtx.moveTo(midA.x, midA.y);
+                activeCtx.quadraticCurveTo(ctrlX, ctrlY, midB.x, midB.y);
+                activeCtx.stroke();
+            }
+
+            lastX = pt.x;
+            lastY = pt.y;
+        });
+
+        pendingPoints = [];
+
+        if (strokePoints.length > 8) {
+            strokePoints = strokePoints.slice(-8);
+        }
+    });
 }
+
+let saveDrawingTimer = null;
 
 function stopDrawing(e) {
     if (!isDrawing) return;
     isDrawing = false;
+
+    // 대기 중인 RAF 취소 후 남은 포인트 즉시 처리
+    if (drawRafId) {
+        cancelAnimationFrame(drawRafId);
+        drawRafId = null;
+    }
+    if (pendingPoints.length > 0) {
+        const activeCtx = getActiveDrawingCtx();
+        if (activeCtx) {
+            setDrawingCompositeForMode();
+            const width = currentDrawingWidth();
+            activeCtx.lineWidth = width;
+            pendingPoints.forEach(pt => {
+                strokePoints.push(pt);
+                if (strokePoints.length >= 3) {
+                    const p0 = strokePoints[strokePoints.length - 3];
+                    const p1 = strokePoints[strokePoints.length - 2];
+                    const p2 = strokePoints[strokePoints.length - 1];
+                    const midA = { x: (p0.x + p1.x) / 2, y: (p0.y + p1.y) / 2 };
+                    const midB = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+                    const ctrlX = midA.x + (p1.x - midA.x) * STROKE_SMOOTHING;
+                    const ctrlY = midA.y + (p1.y - midA.y) * STROKE_SMOOTHING;
+                    activeCtx.beginPath();
+                    activeCtx.moveTo(midA.x, midA.y);
+                    activeCtx.quadraticCurveTo(ctrlX, ctrlY, midB.x, midB.y);
+                    activeCtx.stroke();
+                }
+            });
+        }
+        pendingPoints = [];
+    }
+
     cachedDrawingRect = null;
     strokePoints = [];
 
@@ -3273,8 +3338,13 @@ function stopDrawing(e) {
         try { activeCanvas.releasePointerCapture(e.pointerId); } catch (err) {}
     }
 
-    saveCurrentDrawing();
-    autoSave();
+    saveDrawingHistory();
+
+    clearTimeout(saveDrawingTimer);
+    saveDrawingTimer = setTimeout(() => {
+        saveCurrentDrawing();
+        autoSave();
+    }, 400);
 }
 
 function setupEraserCursor() {
