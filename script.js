@@ -2718,13 +2718,54 @@ function createLayerCanvas() {
 }
 
 function createDrawingCtx(canvas) {
-    // desynchronized: GPU 합성과 분리 → 메인 스레드 대기 없이 렌더링 (펜 렉 감소 핵심)
-    // willReadFrequently: false → 드로잉 전용, toDataURL 최적화 불필요
     const ctx = canvas.getContext("2d", { desynchronized: true, willReadFrequently: false });
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.imageSmoothingEnabled = false; // 드로잉에 불필요한 안티앨리어싱 비활성화
+    ctx.imageSmoothingEnabled = false;
     return ctx;
+}
+
+let _drawingEventTarget = null;
+
+function _bindDrawingEvents() {
+    if (_drawingEventTarget) {
+        _drawingEventTarget.removeEventListener("pointerdown", startDrawing);
+        _drawingEventTarget.removeEventListener("pointermove", _onPointerMove);
+        _drawingEventTarget.removeEventListener("pointerup", stopDrawing);
+        _drawingEventTarget.removeEventListener("pointerleave", _onPointerLeave);
+        _drawingEventTarget = null;
+    }
+
+    const activeCanvas = getActiveDrawingCanvas();
+    if (!activeCanvas) return;
+
+    activeCanvas.style.pointerEvents = drawingMode === "select" ? "none" : "all";
+    activeCanvas.addEventListener("pointerdown", startDrawing);
+    activeCanvas.addEventListener("pointermove", _onPointerMove);
+    activeCanvas.addEventListener("pointerup", stopDrawing);
+    activeCanvas.addEventListener("pointerleave", _onPointerLeave);
+    _drawingEventTarget = activeCanvas;
+}
+
+function _onPointerMove(e) {
+    draw(e);
+    if (drawingMode === "eraser") _updateEraserPos(e);
+}
+
+function _onPointerLeave(e) {
+    stopDrawing(e);
+    if (eraserCursor) eraserCursor.style.display = "none";
+}
+
+function _updateEraserPos(e) {
+    if (!eraserCursor) return;
+    const size = eraserSizeValue * currentScale;
+    eraserCursor.style.display = "block";
+    eraserCursor.style.width = `${size}px`;
+    eraserCursor.style.height = `${size}px`;
+    eraserCursor.style.transform = `translate(${e.clientX - size / 2}px, ${e.clientY - size / 2}px)`;
+    eraserCursor.style.left = "0";
+    eraserCursor.style.top = "0";
 }
 
 function setupDrawingCanvas() {
@@ -2784,23 +2825,8 @@ function setupDrawingCanvas() {
     updateActiveLayerPointerEvents();
     renderLayerPanel();
 
-    // 이벤트 리스너: 레이어 전환마다 재바인딩 없이 pageCanvas에 한 번만 붙임
-    // (레이어별 캔버스의 pointerEvents로 활성 레이어만 클릭 받음)
-    canvas.removeEventListener("pointerdown", startDrawing);
-    canvas.removeEventListener("pointermove", draw);
-    canvas.removeEventListener("pointermove", updateEraserCursor);
-    canvas.removeEventListener("pointerup", stopDrawing);
-    canvas.addEventListener("pointerdown", startDrawing);
-    canvas.addEventListener("pointermove", draw);
-    canvas.addEventListener("pointermove", updateEraserCursor);
-    canvas.addEventListener("pointerup", stopDrawing);
-    if (!canvas._layerLeaveHandlerSet) {
-        canvas._layerLeaveHandlerSet = true;
-        canvas.addEventListener("pointerleave", (e) => {
-            stopDrawing(e);
-            if (eraserCursor) eraserCursor.style.display = "none";
-        });
-    }
+    // 이벤트를 활성 레이어 canvas에 직접 등록 (div 경유 없이 직접 받음)
+    _bindDrawingEvents();
 
     // 하위 호환 헬퍼 업데이트
     drawingCanvas = getActiveDrawingCanvas();
@@ -2813,8 +2839,15 @@ function setupDrawingCanvas() {
 }
 
 function updateActiveLayerPointerEvents() {
+    const isDrawing = drawingMode !== "select";
+
+    // 펜/지우개 모드일 때 mainSvg가 이벤트를 가로채지 않도록
+    if (mainSvg) {
+        mainSvg.style.pointerEvents = isDrawing ? "none" : "auto";
+    }
+
     drawingLayers.forEach((layer, i) => {
-        if (drawingMode === "select") {
+        if (!isDrawing) {
             layer.canvas.style.pointerEvents = "none";
         } else {
             layer.canvas.style.pointerEvents = (i === activeLayerIndex && layer.visible) ? "all" : "none";
@@ -2829,6 +2862,7 @@ function setActiveLayer(index) {
     drawingCanvas = getActiveDrawingCanvas();
     drawingCtx = getActiveDrawingCtx();
     updateActiveLayerPointerEvents();
+    _bindDrawingEvents();
     renderLayerPanel();
 }
 
@@ -3038,6 +3072,7 @@ function saveCurrentDrawing() {
 
 function setDrawingMode(mode) {
     drawingMode = mode;
+    _bindDrawingEvents(); // 모드 변경 시 이벤트 타겟 갱신 (select↔pen↔eraser)
 
     const selectBtn = document.getElementById("selectBtn");
     const penBtn = document.getElementById("penBtn");
